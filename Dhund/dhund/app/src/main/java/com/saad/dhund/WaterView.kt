@@ -33,6 +33,14 @@ class WaterView(context: Context, private val scene: Boolean) : View(context) {
         "One more reel, he said." to "That was 40 reels ago."
     ).random()
 
+    // Akele janwar ki apni line
+    private val soloLine = when (creature) {
+        1 -> listOf("Even I stop swimming to rest.", "Your feed has no bottom.", "I smell a doom scroll.")
+        2 -> listOf("Come up for air, friend!", "Less scrolling, more splashing.", "You were gone a while!")
+        else -> listOf("The real world misses you.", "Big day. Small screen?", "Surface. Breathe. Go.")
+    }.random()
+
+    private val born = SystemClock.uptimeMillis()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
 
@@ -58,13 +66,14 @@ class WaterView(context: Context, private val scene: Boolean) : View(context) {
         val h = height.toFloat()
         val u = w / 390f // design 390 wide hai
         val wave = 18f * u
+        val time = (now - born).toFloat()
         val surface = h - level * (h + wave * 2) + wave
 
         path.reset()
         path.moveTo(0f, h)
         var x = 0f
         while (x <= w + 12f) {
-            path.lineTo(x, surface + sin(x / (45f * u) + now / 300.0).toFloat() * wave)
+            path.lineTo(x, surface + sin(x / (45f * u) + time / 300f) * wave)
             x += 12f
         }
         path.lineTo(w, h)
@@ -73,13 +82,13 @@ class WaterView(context: Context, private val scene: Boolean) : View(context) {
         paint.color = if (scene) Color.rgb(11, 92, 138) else Color.argb(150, 11, 92, 138)
         canvas.drawPath(path, paint)
 
-        if (scene && level >= 1f) drawScene(canvas, w, h, u, now)
-        postInvalidateDelayed(32)
+        if (scene && level >= 1f) drawScene(canvas, w, h, u, time)
+        postInvalidateOnAnimation() // screen ke har frame par
     }
 
-    private fun drawScene(canvas: Canvas, w: Float, h: Float, u: Float, now: Long) {
-        drawBubbles(canvas, w, h, u, now)
-        val bob = sin(now / 500.0).toFloat() * 8f * u
+    private fun drawScene(canvas: Canvas, w: Float, h: Float, u: Float, time: Float) {
+        drawBubbles(canvas, w, h, u, time)
+        val bob = sin(time / 500f) * 8f * u
         if (creature == 0) {
             drawFish(canvas, 40f * u, h * 0.28f + bob, u, Color.rgb(255, 181, 71), false)
             drawSpeech(canvas, chat.first, 40f * u, h * 0.20f, u, false)
@@ -88,12 +97,18 @@ class WaterView(context: Context, private val scene: Boolean) : View(context) {
         } else {
             // Akela janwar dheere dheere screen par tairta hai
             val span = w + 320f * u
-            val x = (now / 12 % span.toLong()).toFloat() - 160f * u
-            drawBig(canvas, x, h * 0.36f + bob, u)
+            val x = (time * 0.07f * u + 300f * u) % span - 160f * u
+            val y = h * 0.36f + bob
+            drawBig(canvas, x, y, u)
+            // Line janwar ke saath chalti hai, lekin screen ke andar rehti hai
+            paint.textSize = 16f * u
+            val bubble = paint.measureText(soloLine) + 28f * u
+            val left = (x - bubble / 2).coerceIn(16f * u, maxOf(16f * u, w - bubble - 16f * u))
+            drawSpeech(canvas, soloLine, left, y - 70f * u, u, false)
         }
     }
 
-    private fun drawBubbles(canvas: Canvas, w: Float, h: Float, u: Float, now: Long) {
+    private fun drawBubbles(canvas: Canvas, w: Float, h: Float, u: Float, time: Float) {
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f * u
         paint.color = Color.rgb(191, 231, 249)
@@ -101,7 +116,7 @@ class WaterView(context: Context, private val scene: Boolean) : View(context) {
         repeat(14) {
             val x = random.nextFloat() * w
             val speed = 25f + random.nextFloat() * 45f
-            val y = h - ((now / 1000f * speed * u + random.nextFloat() * h) % h)
+            val y = h - ((time / 1000f * speed * u + random.nextFloat() * h) % h)
             canvas.drawCircle(x, y, (4f + random.nextFloat() * 8f) * u, paint)
         }
         paint.style = Paint.Style.FILL

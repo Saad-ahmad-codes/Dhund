@@ -118,10 +118,14 @@ class FreezeService : AccessibilityService() {
             Screen.WARNING ->
                 if (style == Config.WATER) WaterView(this, false).also { water = it }
                 else IceView(this).also { ice = it }
-            Screen.END -> EndScreen.create(this, style, waterStart) { performGlobalAction(GLOBAL_ACTION_HOME) }
+            Screen.END -> EndScreen.create(
+                this, style, waterStart,
+                prefs().getLong("deadline", 0L) + Config.COOLDOWN_MINUTES * 60_000L
+            ) { performGlobalAction(GLOBAL_ACTION_HOME) }
         }
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
         // Warning ke dauran scroll chalta rahe
         if (next == Screen.WARNING) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         val params = WindowManager.LayoutParams(

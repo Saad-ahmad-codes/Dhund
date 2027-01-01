@@ -103,7 +103,8 @@ class MainActivity : Activity() {
 
     private fun openPreview() {
         val style = prefs().getString("style", Config.FROST) ?: Config.FROST
-        val view = EndScreen.create(this, style, 0f) { closePreview() }
+        val unlockAt = System.currentTimeMillis() + Config.COOLDOWN_MINUTES * 60_000L
+        val view = EndScreen.create(this, style, 0f, unlockAt) { closePreview() }
         preview = view
         addContentView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
