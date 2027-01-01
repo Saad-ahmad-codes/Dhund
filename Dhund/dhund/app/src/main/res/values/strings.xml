@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">Dhund</string>
-    <string name="service_description">Dhund check karta hai ke kaunsi app khuli hai, taake time khatam hone par barf dikha sake. Koi data save ya send nahi hota.</string>
+    <string name="app_name">UnLoop</string>
+    <string name="service_description">UnLoop checks which app is open so it can show the lock screen when your time ends. No data is sent anywhere.</string>
 </resources>

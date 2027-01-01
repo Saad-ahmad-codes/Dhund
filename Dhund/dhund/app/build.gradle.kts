@@ -7,11 +7,11 @@ android {
     namespace = "com.saad.dhund"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.saad.dhund"
+        applicationId = "com.saad.unloop"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
