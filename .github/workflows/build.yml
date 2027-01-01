@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,7 +18,7 @@ jobs:
         with:
           gradle-version: "8.9"
       - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v6
-        with:
-          name: dhund-apk
-          path: Dhund/dhund/app/build/outputs/apk/debug/app-debug.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Dhund.apk
+      - run: gh release create "v0.1-${{ github.run_number }}" Dhund.apk --title "Dhund test build ${{ github.run_number }}" --notes "Test build" --prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
