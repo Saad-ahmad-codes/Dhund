@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Dhund</string>
+    <string name="service_description">Dhund check karta hai ke kaunsi app khuli hai, taake time khatam hone par barf dikha sake. Koi data save ya send nahi hota.</string>
+</resources>
